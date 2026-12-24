@@ -5223,7 +5223,8 @@ MODULE_DEFECT_MARKERS = (
 
 
 def c114():
-    logs = sorted(glob.glob(f'{ROOT}/logs/build/*.log') + glob.glob(f'{ROOT}/logs/error/*.log'),
+    logs = sorted((p for p in glob.glob(f'{ROOT}/logs/build/*.log') + glob.glob(f'{ROOT}/logs/error/*.log')
+                   if os.path.exists(p)),
                   key=lambda p: os.path.getmtime(p), reverse=True)
     green = None
     for p in logs:
@@ -5489,7 +5490,8 @@ ALLOWED = (
 
 
 def c118():
-    logs = sorted(glob.glob(f'{ROOT}/logs/build/*.log'), key=lambda p: os.path.getmtime(p), reverse=True)
+    logs = sorted((p for p in glob.glob(f'{ROOT}/logs/build/*.log') if os.path.exists(p)),
+                  key=lambda p: os.path.getmtime(p), reverse=True)
     green = None
     for p in logs:
         try:

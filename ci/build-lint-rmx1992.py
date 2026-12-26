@@ -23,6 +23,12 @@ ROOT = os.environ.get('X2_LINT_ROOT') or os.path.expanduser('~/Projects/android/
 DT = os.environ.get('X2_LINT_DT') or f'{ROOT}/roms/common/device/X2'
 VND = os.environ.get('X2_LINT_VND') or f'{ROOT}/roms/common/vendor/realme'
 
+# Base-corpus dirs. Default = the A16 (lineage-23.2) swept corpus; override to run the SAME gates
+# against another-line corpus (e.g. the A17 sweep):
+#   X2_LINT_SOURCES=.../roms/common/tools/ref/sources-a17   (or X2_LINT_SWEEP=.../sources-a17/manifest)
+SRC_DIR = os.environ.get('X2_LINT_SOURCES') or f'{ROOT}/roms/common/tools/ref/sources'
+SWEEP_DIR = os.environ.get('X2_LINT_SWEEP') or f'{SRC_DIR}/manifest'
+
 # Set by the git pre-push hook (tools/git-hooks/pre-push). Mid-push, "everything is pushed" (C21) and
 # "the tree is clean" (C0) are unsatisfiable BY CONSTRUCTION -- you are pushing right now -- so those two
 # report INFO instead of FAIL/WARN. Without this the hook deadlocks: C21 says "push this", and the hook
@@ -2443,7 +2449,7 @@ def c63():
         ours |= set(re.findall(r'LOCAL_PACKAGE_NAME\s*:?=\s*(\S+)', src))
 
     srcmods = set()
-    for f in _glob.glob(f'{ROOT}/roms/common/tools/ref/sources/*'):
+    for f in _glob.glob(f'{SRC_DIR}/*'):
         if not os.path.isfile(f) or f.endswith('.json'):
             continue
         try:
@@ -2554,7 +2560,7 @@ def c63():
 # `soong_namespace` means uniqueness is per-namespace (adjudicated 2026-10-29 for the gnss pairs).
 def c64():
     import glob as _g
-    sweep = sorted(_g.glob(f'{ROOT}/roms/common/tools/ref/sources/manifest/*'))
+    sweep = sorted(_g.glob(f'{SWEEP_DIR}/*'))
     if not sweep:
         info('C64 base-corpus collision check', 'sweep corpus absent — run tools/sweep-manifest-sources.py')
         return
@@ -2608,7 +2614,7 @@ def c64():
 
     # C65: 32/64-bit multilib dependency gaps (added after the job 308131 failure)
     holes, err = check_multilib_gaps(f'{VND}/Android.bp', f'{VND}/proprietary',
-                                     f'{ROOT}/roms/common/tools/ref/sources/manifest')
+                                     f'{SWEEP_DIR}')
     if holes is None:
         warn('C65 multilib 32/64-bit dependency gaps', err)
     else:
@@ -2634,7 +2640,7 @@ def c64():
                 _base_names.add(_ln)
     except OSError:
         pass
-    for _fn in _g2.glob(f'{ROOT}/roms/common/tools/ref/sources/manifest/*'):
+    for _fn in _g2.glob(f'{SWEEP_DIR}/*'):
         try:
             _t = open(_fn, encoding='utf-8', errors='replace').read()
         except OSError:
@@ -2679,7 +2685,7 @@ def c64():
                            'provided by the platform')
 
     # C68: PRODUCT_PACKAGES must not request a partition variant the module cannot have
-    _badpkg = check_product_packages_variants(ROOT, f'{ROOT}/roms/common/tools/ref/sources/manifest')
+    _badpkg = check_product_packages_variants(ROOT, f'{SWEEP_DIR}')
     chk('C68 PRODUCT_PACKAGES partition variants exist', not _badpkg,
         ('; '.join(f'{tok} (base {b} is {part}-incompatible)' for tok, b, part in _badpkg[:6]))
         if _badpkg else 'every <module>.<partition> request matches the module\'s declared partition')
@@ -2713,7 +2719,7 @@ def c64():
                 else 'both copies equal the bundle regenerated from the authored parts')
 
     # C72: every PRODUCT_PACKAGES entry must resolve to a real module
-    _unresolved = check_product_packages_resolve(ROOT, f'{ROOT}/roms/common/tools/ref/sources/manifest')
+    _unresolved = check_product_packages_resolve(ROOT, f'{SWEEP_DIR}')
     chk('C72 PRODUCT_PACKAGES entries resolve to modules', not _unresolved,
         (f'{len(_unresolved)} unresolved: ' + ', '.join(_unresolved[:8]))
         if _unresolved else 'every PRODUCT_PACKAGES entry matches a module (or a known variant of one)')
@@ -2732,7 +2738,7 @@ def c64():
 
     # C75: required-module and file-reference existence
     _mreq, _mfile, _nreq, _nfile = check_required_and_filerefs(
-        ROOT, f'{ROOT}/roms/common/tools/ref/sources/manifest')
+        ROOT, f'{SWEEP_DIR}')
     chk('C75 required/fileref targets exist', not (_mreq or _mfile),
         ('; '.join([f'required -> {t} (from {n})' for n, t in _mreq[:3]]
                    + [f'{v}: {n} -> {t}' for v, n, t in _mfile[:3]]))
@@ -2749,7 +2755,7 @@ def c64():
             else 'TARGET_KERNEL_CONFIG resolves to a defconfig in the kernel repo')
 
     # C79: declared deps must have a device variant (job 308190's class)
-    _novar = check_device_variant_siblings(ROOT, f'{ROOT}/roms/common/tools/ref/sources/manifest')
+    _novar = check_device_variant_siblings(ROOT, f'{SWEEP_DIR}')
     chk('C79 dependencies have a device variant', not _novar,
         ('; '.join(f'{m}: "{d}" should be "{s}"' for m, d, s in _novar[:6])) if _novar
         else 'no dependency names a host-only module that has a _vendor sibling')
@@ -3604,7 +3610,7 @@ def c81():
 # Android.bp comment claimed "Rule C80 implements this"; C80 was never written. This is it.
 # Install-path uniqueness is the invariant; the module NAME is a proxy that fails when stems are used.
 def c82():
-    sweep = sorted(glob.glob(f'{ROOT}/roms/common/tools/ref/sources/manifest/*.bp'))
+    sweep = sorted(glob.glob(f'{SWEEP_DIR}/*.bp'))
     if not sweep:
         info('C82 base stem install-name collision',
              'sweep corpus absent — run tools/sweep-manifest-sources.py')
@@ -3696,7 +3702,7 @@ def _vintf_partition(block):
 
 def c84():
     base = {}
-    for f in glob.glob(f'{ROOT}/roms/common/tools/ref/sources/manifest/*.bp'):
+    for f in glob.glob(f'{SWEEP_DIR}/*.bp'):
         for _t, name, block in bp_modules(f):
             for frag in re.findall(r'vintf_fragments?:\s*\[([^\]]*)\]', block):
                 for x in re.findall(r'"([^"]+\.xml)"', frag):

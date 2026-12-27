@@ -3810,7 +3810,7 @@ def main():
     # X2_LINT_ONLY=C91,C92 restricts the run to those gate ids. Used by check-docs-current.sh so a
     # build launch can verify documentation currency in seconds instead of the whole suite.
     _only = [x.strip().upper() for x in os.environ.get('X2_LINT_ONLY', '').split(',') if x.strip()]
-    for fn in (c0, c1, c12, c23, c24, c25, c26, c27, c28, c29, c30, c31, c32, c33, c34, c35, c36, c37, c38, c39, c40, c41, c42, c43, c44, c45, c46, c47, c48, c49, c50, c51, c52, c53, c54, c55, c56, c57, c58, c59, c60, c61, c62, c63, c64, c17, c18, c19, c20, c2, c3, c4, c5, c6, c7, c8, c9, c10, c14, c21, c22, c13, c81, c82, c83, c84, c85, c86, c87, c88, c89, c90, c91, c92, c93, c94, c95, c96, c97, c98, c99, c100, c101, c102, c103, c104, c105, c106, c107, c108, c109, c110, c111_c112, c113, c114, c115, c116, c117, c118, c119, c120, c121, c122):
+    for fn in (c0, c1, c12, c23, c24, c25, c26, c27, c28, c29, c30, c31, c32, c33, c34, c35, c36, c37, c38, c39, c40, c41, c42, c43, c44, c45, c46, c47, c48, c49, c50, c51, c52, c53, c54, c55, c56, c57, c58, c59, c60, c61, c62, c63, c64, c17, c18, c19, c20, c2, c3, c4, c5, c6, c7, c8, c9, c10, c14, c21, c22, c13, c81, c82, c83, c84, c85, c86, c87, c88, c89, c90, c91, c92, c93, c94, c95, c96, c97, c98, c99, c100, c101, c102, c103, c104, c105, c106, c107, c108, c109, c110, c111_c112, c113, c114, c115, c116, c117, c118, c119, c120, c121, c122, c123):
         if _only and fn.__name__.upper() not in _only:
             continue
         try:
@@ -5871,6 +5871,27 @@ def c122():
          ' or mark it "' + REGISTER_SPEC + '" with the reason it cannot be decided mechanically.')
         if unenforced
         else f'{len(classes)} class(es): each names a gate or is marked not mechanically checkable')
+# Note: This code is purely AI-generated.
+# --- C123: kernel `size_append` must not be the slow per-file stat/expr loop ----------------------
+# Failure class 21 (2026-12-27): the R3 probe build (PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := true)
+# forced a kernel rebuild. scripts/Makefile.lib `size_append` runs
+#   for F in $1; do fsize=$(stat -c %s $F); dec_size=$(expr ...); done
+# over ALL prerequisites (headers included) once per compressed object -> ~1 h of single-threaded
+# stat/expr while ninja sat at 99% (3053/3075), soong printed "ninja may be stuck" every 5 min, and the
+# provider's stuck-build monitor killed the build (BUILD EXIT=137 after 72m15s). Not an OOM.
+# The fix: one `wc -c $1 | tail -n 1` call instead of the per-file loop. This gate keeps the fix in place.
+def c123():
+    ml = f'{ROOT}/roms/common/kernel/sm6150/scripts/Makefile.lib'
+    try:
+        t = open(ml, encoding='utf-8', errors='replace').read()
+    except OSError:
+        info('C123 kernel size_append is not the slow per-file loop', 'kernel tree not present — skipped')
+        return
+    slow = ('for F in $1; do' in t) and ('dec_size=$$(expr' in t)
+    chk('C123 kernel size_append is not the slow per-file loop', not slow,
+        'scripts/Makefile.lib size_append still runs the per-file stat/expr loop over all prerequisites '
+        '(headers included): a kernel rebuild stalls ~1 h at 99% and the provider stuck-monitor kills it '
+        '(failure class 21). Use one `wc -c $1 | tail -n 1 | awk \'{print $1}\'` size call instead.')
 # Note: This code is purely AI-generated.
 # --- entry point ---------------------------------------------------------------------------------
 # This MUST be the last part lexicographically. The bundler concatenates parts in sorted order, so a

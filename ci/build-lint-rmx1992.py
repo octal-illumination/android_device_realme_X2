@@ -43,7 +43,7 @@ fails, warns, infos = [], [], []
 # different line while those rules still run, the lint keeps printing confident PASS/FAIL based
 # on the OLD base — i.e. false confidence, the exact failure mode that cost two 12-15h cycles.
 # Rules listed here are annotated as UNCALIBRATED whenever BUILD_TARGET != CALIBRATED_FOR.
-CALIBRATED_FOR = 'lineage-23.2'
+CALIBRATED_FOR = 'lineage-24.0'
 DECLARED_LINE = None          # set in main() from roms/BUILD_TARGET
 LINE_MISMATCH = False         # True when the declared line != CALIBRATED_FOR
 VERSION_SENSITIVE_RULES = ('C1 ', 'C12 ', 'C50 ', 'C53 ')
@@ -341,7 +341,10 @@ def c5():
     chk(f'C5 Android.bp syntax ({"bpfmt full parse" if use_bpfmt else "brace fallback"})', not bad, '; '.join(bad[:4]))
 
 
-# --- C12: BoardConfig required vars + value domains (from base build/make/core/board_config.mk @lineage-23.2) ---
+# --- C12: BoardConfig required vars + value domains (from base build/make/core/board_config.mk @lineage-24.0) ---
+# Recalibrated 2026-12-28 against the A17 corpus: TARGET_ARCH/TARGET_ARCH_SUITE mutual exclusion
+# (board_config.mk:280), TARGET_CPU_ABI required (:286), _board_true_false_vars domain (:300),
+# BOARD_BOOTIMAGE_PARTITION_SIZE (:477) all still present at lineage-24.0.
 def c12():
     src = open(f'{DT}/BoardConfig.mk').read()
 
@@ -1367,7 +1370,8 @@ def c49():
 
 # --- C50: Platform version compatibility matrix (born from A16 deep analysis) ---
 # Validates that our tree's versions and configs are compatible with the
-# target platform (Android 16 / LineageOS 23.2).
+# target platform (Android 17 / LineageOS 24.0).
+# Recalibrated 2026-12-28 against the A17 corpus (lineage-24.0).
 def c50():
     issues = []
     bc = open(f'{DT}/BoardConfig.mk', encoding='utf-8', errors='replace').read()
@@ -1378,21 +1382,23 @@ def c50():
     if 'TARGET_KERNEL_CONFIG := X2_defconfig' not in bc:
         issues.append('TARGET_KERNEL_CONFIG not set to X2_defconfig')
 
-    # 2. Sepolicy variant must reference a valid dir in lineage-23.2-legacy-um
+    # 2. Sepolicy variant must reference a valid dir in lineage-24.0-legacy-um
     m = re.search(r'TARGET_SEPOLICY_DIR\s*:=\s*(\S+)', bc)
     if m:
         sepolicy_variant = m.group(1)
-        # Known valid variants in lineage-23.2-legacy-um branch
-        valid_variants = {'msmsteppe', 'msmnile', 'atoll', 'bengal', 'bengal_32go',
-                         'holi', 'kona', 'lahaina', 'lito', 'sdm710', 'sdm845', 'common', 'ssg'}
+        # Known valid variants: LineageOS/android_device_qcom_sepolicy_vndr @lineage-24.0-legacy-um
+        # generic/vendor/ listing (verified via GitHub API 2026-12-28) — 13 dirs: bengal, bengal_32go,
+        # common, holi, kona, lahaina, lito, msmnile, msmsteppe, sdm710, sdm845, test, waipio
+        valid_variants = {'bengal', 'bengal_32go', 'common', 'holi', 'kona', 'lahaina', 'lito',
+                          'msmnile', 'msmsteppe', 'sdm710', 'sdm845', 'test', 'waipio'}
         if sepolicy_variant not in valid_variants:
-            issues.append(f'TARGET_SEPOLICY_DIR={sepolicy_variant} not in known valid variants for lineage-23.2-legacy-um')
+            issues.append(f'TARGET_SEPOLICY_DIR={sepolicy_variant} not in known valid variants for lineage-24.0-legacy-um')
 
     # 3. Build flags: must NOT have BUILD_BROKEN (Android 14+ requirement)
     broken_flags = [f for f in re.findall(r'^(BUILD_BROKEN_\w+)\s*:=\s*true', bc, re.M)
                     if f != 'BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES']
     if broken_flags:
-        issues.append(f'BUILD_BROKEN flags present (Android 16 requires none): {", ".join(broken_flags)}')
+        issues.append(f'BUILD_BROKEN flags present (Android 17 requires none): {", ".join(broken_flags)}')
 
     # 4. SELinux: must NOT be permissive
     if 'androidboot.selinux=permissive' in bc:
@@ -1445,7 +1451,7 @@ def c50():
                 ancient_interfaces.append(old_iface)
         if ancient_interfaces:
             warn('C50 ancient VINTF interfaces in compatibility_matrix',
-                 f'may not exist in Android 16: {", ".join(ancient_interfaces)} — update or remove')
+                 f'may not exist in Android 17: {", ".join(ancient_interfaces)} — update or remove')
 
     # 9. Kernel defconfig: check critical Android configs
     defconfig_path = f'{ROOT}/roms/common/kernel/sm6150/arch/arm64/configs/X2_defconfig'
@@ -1456,7 +1462,7 @@ def c50():
             if critical_config not in dc:
                 issues.append(f'X2_defconfig missing: {critical_config}')
 
-    chk('C50 platform compatibility (Android 16 / LOS 23.2 / sm6150)', not issues, '; '.join(issues[:5]))
+    chk('C50 platform compatibility (Android 17 / LOS 24.0 / sm6150)', not issues, '; '.join(issues[:5]))
 
 
 # --- C51: Manifest HALs ↔ hwservice_contexts cross-reference (born from Round 1) ---
@@ -1542,7 +1548,9 @@ def c52():
 def c53():
     bc = open(f'{DT}/BoardConfig.mk', encoding='utf-8', errors='replace').read()
     issues = []
-    # Critical vars for sm6150 on Android 16 (from official LOS sm6150-common)
+    # Critical vars for sm6150 on Android 17 (recalibrated 2026-12-28 against the A17 corpus:
+    # vendor/lineage build/tasks/kernel.mk + config/BoardConfigKernel.mk still consume these;
+    # no sm6150-common tree exists in the LOS 24.0 sync set, so the base is the A17 build system)
     required_vars = {
         'BOARD_INCLUDE_DTB_IN_BOOTIMG': 'DTB must be packed into boot.img (without it, device can\'t boot)',
         'BOARD_KERNEL_IMAGE_NAME': 'kernel image name',
@@ -1565,7 +1573,7 @@ def c53():
     for var, why in recommended_vars.items():
         if var not in bc:
             issues.append(f'missing recommended: {var} ({why})')
-    chk('C53 required BoardConfig vars (sm6150 on A16)', not issues, '; '.join(issues[:5]))
+    chk('C53 required BoardConfig vars (sm6150 on A17)', not issues, '; '.join(issues[:5]))
 
 
 # --- C54: Required PRODUCT_PACKAGES (born from Round 8 sm6150 comparison) ---

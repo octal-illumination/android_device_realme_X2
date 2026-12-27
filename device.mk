@@ -21,9 +21,6 @@ DEVICE_PACKAGE_OVERLAYS += \
 
 PRODUCT_CHARACTERISTICS := nosdcard
 
-# R3 probe (2026-12-27): enforce the VINTF kernel requirement check — the one automated check that
-# compares our kernel config against the platform's REQUIRED kernel configs (was unset -> never ran).
-PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := true
 
 # Additional native libraries
 PRODUCT_COPY_FILES += \

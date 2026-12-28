@@ -13,17 +13,40 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// [a17-fingerprint-deferred] The HIDL 2.3 fingerprint wrapper service is excluded on the
-// [a17-fingerprint-deferred] A17 line: the platform removed the
-// [a17-fingerprint-deferred] android.hardware.biometrics.fingerprint@2.x HIDL libs it linked
-// [a17-fingerprint-deferred] (see roms/docs/2026-11-05-los24-line-switch-plan.md D9). The
-// [a17-fingerprint-deferred] excluded module was:
-// [a17-fingerprint-deferred]   cc_binary "android.hardware.biometrics.fingerprint@2.3-service.x2"
-// [a17-fingerprint-deferred]   (srcs: service.cpp, BiometricsFingerprint.cpp; shared_libs:
-// [a17-fingerprint-deferred]    libbase libhidlbase liblog libutils
-// [a17-fingerprint-deferred]    android.hardware.biometrics.fingerprint@2.1/2.2/2.3
-// [a17-fingerprint-deferred]    vendor.oplus.hardware.biometrics.fingerprint@2.1)
-// libudfps_extension.x2 stays: surfaceflinger consumes it via the udfps soong config.
+// D9 CLOSED (2026-12-29): the HIDL 2.3 wrapper is RE-ENABLED on the A17 line.
+// The platform still ships the HIDL fingerprint interfaces (hidl_interface modules in
+// hardware/interfaces/biometrics/fingerprint/2.1..2.3) and frameworks/base still compiles
+// the HIDL->AIDL adapter (HidlToAidlSensorAdapter / HidlToAidlSessionAdapter) that looks up
+// android.hardware.biometrics.fingerprint@2.1::IBiometricsFingerprint/default when
+// config_biometric_sensors declares a HIDL sensor (our overlay sets 0:2:15). The FCM level 7
+// still lists HIDL fingerprint 2.1-3. The earlier "platform removed the HIDL libs" conclusion
+// was wrong; this restores fingerprint on A17 with no AIDL shim needed.
+cc_binary {
+    name: "android.hardware.biometrics.fingerprint@2.3-service.x2",
+    init_rc: ["android.hardware.biometrics.fingerprint@2.3-service.x2.rc"],
+    vintf_fragments: ["android.hardware.biometrics.fingerprint@2.3-service.x2.xml"],
+    relative_install_path: "hw",
+    vendor: true,
+    srcs: [
+        "service.cpp",
+        "BiometricsFingerprint.cpp",
+    ],
+    cflags: [
+        "-Wno-unused-parameter",
+    ],
+    shared_libs: [
+        "libbase",
+        "libhidlbase",
+        "liblog",
+        "libutils",
+        "android.hardware.biometrics.fingerprint@2.1",
+        "android.hardware.biometrics.fingerprint@2.2",
+        "android.hardware.biometrics.fingerprint@2.3",
+        "vendor.oplus.hardware.biometrics.fingerprint@2.1",
+    ],
+}
+
+// libudfps_extension.x2: surfaceflinger consumes it via the udfps soong config.
 
 cc_library_static {
     name: "libudfps_extension.x2",

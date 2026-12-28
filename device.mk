@@ -175,13 +175,12 @@ PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
 SYSTEM_OPTIMIZE_JAVA := true
 SYSTEMUI_OPTIMIZE_JAVA := true
 
-# Fingerprint — the HIDL wrapper service is excluded on the A17 line: the platform
-# removed android.hardware.biometrics.fingerprint@2.x HIDL libs (light/biometrics went
-# AIDL-only), and no AIDL shim for the Oplus HIDL HAL exists yet (plan D9: deferred;
-# fingerprint is optional per the A17 FCM — the device boots without it).
-# [a17-fingerprint-deferred] android.hardware.biometrics.fingerprint@2.3-service.x2
-# The Oplus HIDL extension interface stays (inert impl lib; keeps the hwservice type real):
+# Fingerprint — D9 CLOSED (2026-12-29): A17 still ships the HIDL fingerprint interfaces and
+# frameworks/base still compiles the HIDL->AIDL adapter (HidlToAidlSensorAdapter), which runs
+# the HIDL 2.3 wrapper below when config_biometric_sensors declares the sensor (0:2:15 in our
+# overlay). The wrapper service re-enabled; no AIDL shim needed.
 PRODUCT_PACKAGES += \
+    android.hardware.biometrics.fingerprint@2.3-service.x2 \
     vendor.oplus.hardware.biometrics.fingerprint@2.1
 
 # DRM

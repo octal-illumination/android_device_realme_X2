@@ -11,11 +11,12 @@ $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 PRODUCT_AAPT_CONFIG := normal
 PRODUCT_AAPT_PREF_CONFIG := xxhdpi
 
-# Release signing (P1-1, 2026-12-29): use the project-owned release key when it is present on the
-# build host (~/.keys/rmx1992-release/, never committed). CI/clean checkouts lack the key and fall
-# back to the platform default so the build still works.
-ifneq ($(wildcard $(HOME)/.keys/rmx1992-release/releasekey.pk8),)
-PRODUCT_DEFAULT_DEV_CERTIFICATE := $(HOME)/.keys/rmx1992-release/releasekey
+# Release signing (P1-1, 2026-12-29): use the project-owned release key when it is present in the
+# build tree at vendor/lineage-priv/keys/ (untracked; never committed, outside the public repos —
+# the LineageOS private-key convention). Soong's fsgen requires key paths to be inside the source
+# tree. CI/clean checkouts lack the key and fall back to the platform default.
+ifneq ($(wildcard vendor/lineage-priv/keys/releasekey.pk8),)
+PRODUCT_DEFAULT_DEV_CERTIFICATE := vendor/lineage-priv/keys/releasekey
 endif
 
 # Add common definitions for Qualcomm

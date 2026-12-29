@@ -249,11 +249,12 @@ WIFI_HIDL_FEATURE_DUAL_INTERFACE := true
 WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 WPA_SUPPLICANT_VERSION := VER_0_8_X
 
-# Release AVB signing (P1-1, 2026-12-29): project-owned 4096-bit AVB key when present on the build
-# host (~/.keys/rmx1992-release/avb.pem, never committed). CI/clean checkouts fall back to the
-# platform test key so the build still works.
-ifneq ($(wildcard $(HOME)/.keys/rmx1992-release/avb.pem),)
-BOARD_AVB_KEY_PATH := $(HOME)/.keys/rmx1992-release/avb.pem
+# Release AVB signing (P1-1, 2026-12-29): project-owned 4096-bit AVB key when present in the build
+# tree at vendor/lineage-priv/keys/avb.pem (untracked; never committed — LineageOS private-key
+# convention; Soong fsgen requires key paths inside the source tree). CI/clean checkouts fall back
+# to the platform test key so the build still works.
+ifneq ($(wildcard vendor/lineage-priv/keys/avb.pem),)
+BOARD_AVB_KEY_PATH := vendor/lineage-priv/keys/avb.pem
 BOARD_AVB_ALGORITHM := SHA256_RSA4096
 endif
 

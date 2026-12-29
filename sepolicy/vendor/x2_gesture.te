@@ -1,6 +1,6 @@
 # Note: This code is purely AI-generated.
 type x2_gesture_default, domain;
-type x2_gesture_exec, exec_type, vendor_file_type, file_type;
+type x2_gesture_default_exec, exec_type, vendor_file_type, file_type;
 
 init_daemon_domain(x2_gesture_default)
 

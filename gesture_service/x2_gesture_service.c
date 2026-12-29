@@ -18,6 +18,17 @@
 #include <unistd.h>
 
 #define MAX_FDS 64
+
+/* Bionic's older input headers do not define the newer KEY_MEDIA_* aliases. */
+#ifndef KEY_MEDIA_PLAY_PAUSE
+#define KEY_MEDIA_PLAY_PAUSE 164
+#endif
+#ifndef KEY_MEDIA_NEXT
+#define KEY_MEDIA_NEXT 163
+#endif
+#ifndef KEY_MEDIA_PREVIOUS
+#define KEY_MEDIA_PREVIOUS 165
+#endif
 #define GESTURE_CIRCLE 250
 #define GESTURE_TWO_SWIPE 251
 #define GESTURE_UP_ARROW 252

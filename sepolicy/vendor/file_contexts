@@ -53,4 +53,4 @@
 /(vendor|odm)/bin/hw/android\.hardware\.secure_element@1\.0-service-disabled      u:object_r:hal_secure_element_default_exec:s0
 
 # Screen-off gesture service
-/(vendor|system/vendor)/bin/x2-gesture-service   u:object_r:x2_gesture_exec:s0
+/(vendor|system/vendor)/bin/x2-gesture-service   u:object_r:x2_gesture_default_exec:s0

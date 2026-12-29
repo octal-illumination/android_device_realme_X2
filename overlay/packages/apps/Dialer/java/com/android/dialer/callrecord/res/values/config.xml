@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Note: This code is purely AI-generated. -->
+<resources>
+    <!-- rmx1992 (2026-12-29): keep LOS 24 native call recording enabled explicitly -->
+    <bool name="call_recording_enabled">true</bool>
+</resources>

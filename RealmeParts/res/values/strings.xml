@@ -98,6 +98,10 @@
     <string name="proximity_wake_title">Proximity wake</string>
     <string name="proximity_wake_enable_title">Proximity wake</string>
 
+    <!-- Screen-off gestures (x2-gesture-service) -->
+    <string name="screen_off_gestures_title">Screen-off gestures</string>
+    <string name="screen_off_gestures_summary">Double tap to wake, O for camera, W/M/S for music, swipes for music/volume</string>
+
     <!-- Smart wake strings-->
     <string name="smart_wake_gesture_title">Smart Wake</string>
     <string name="smart_wake_gesture_summary">Pulse notifications on slight motion of device and wake screen when picked up</string>

@@ -1,0 +1,16 @@
+# Note: This code is purely AI-generated.
+type x2_gesture_default, domain;
+type x2_gesture_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(x2_gesture_default)
+
+# Read touchscreen evdev events (gesture key codes from the OPPO Synaptics S3706 driver)
+allow x2_gesture_default input_device:dir r_dir_perms;
+allow x2_gesture_default input_device:chr_file r_file_perms;
+
+# Emit standard Android keys (WAKEUP/CAMERA/MEDIA/VOLUME) through uinput
+allow x2_gesture_default uhid_device:chr_file rw_file_perms;
+
+# Enable/disable gesture nodes if needed and read proc/touchpanel
+allow x2_gesture_default proc_touchpanel:dir search;
+allow x2_gesture_default proc_touchpanel:file rw_file_perms;

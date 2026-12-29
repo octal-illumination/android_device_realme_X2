@@ -55,6 +55,7 @@ public class DeviceSettings extends PreferenceFragment
     public static final String KEY_CABC = "cabc";
     public static final String CABC_SYSTEM_PROPERTY = "persist.cabc_profile";
     public static final String KEY_FPS_INFO = "fps_info";
+    public static final String KEY_SCREEN_OFF_GESTURES = "screen_off_gestures";
     public static final String KEY_SETTINGS_PREFIX = "device_setting_";
     public static final String TP_LIMIT_ENABLE = "/proc/touchpanel/oplus_tp_limit_enable";
     public static final String TP_DIRECTION = "/proc/touchpanel/oplus_tp_direction";
@@ -79,6 +80,7 @@ public class DeviceSettings extends PreferenceFragment
     private TwoStatePreference mGameModeSwitch;
     private TwoStatePreference mSmartChargingSwitch;
     private SwitchPreference mFpsInfo;
+    private SwitchPreference mScreenOffGesturesSwitch;
     private boolean CABC_DeviceMatched;
     private boolean DC_DeviceMatched;
     private boolean HBM_DeviceMatched;
@@ -153,6 +155,13 @@ public class DeviceSettings extends PreferenceFragment
         mFpsInfo = findPreference(KEY_FPS_INFO);
         mFpsInfo.setChecked(prefs.getBoolean(KEY_FPS_INFO, false));
         mFpsInfo.setOnPreferenceChangeListener(this);
+
+        mScreenOffGesturesSwitch = findPreference(KEY_SCREEN_OFF_GESTURES);
+        if (mScreenOffGesturesSwitch != null) {
+            mScreenOffGesturesSwitch.setEnabled(ScreenOffGesturesSwitch.isSupported());
+            mScreenOffGesturesSwitch.setChecked(prefs.getBoolean(KEY_SCREEN_OFF_GESTURES, true));
+            mScreenOffGesturesSwitch.setOnPreferenceChangeListener(new ScreenOffGesturesSwitch());
+        }
 
         mCABC = (SecureSettingListPreference) findPreference(KEY_CABC);
         mCABC.setValue(Utils.getStringProp(CABC_SYSTEM_PROPERTY, "0"));

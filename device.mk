@@ -514,3 +514,15 @@ PRODUCT_PACKAGES += \
 
 # Inherit from vendor if exists
 $(call inherit-product-if-exists, vendor/realme/X2/X2-vendor.mk)
+
+# QTI power HAL tap-to-wake node (fix 2026-12-29: BoardConfig defined TARGET_TAP_TO_WAKE_NODE but it
+# was never exported to Soong, so the power HAL had no TAP_TO_WAKE_NODE and the tap-to-wake toggle
+# could not write /proc/touchpanel/double_tap_enable).
+$(call soong_config_set,qtipower,tap_to_wake_node,$(TARGET_TAP_TO_WAKE_NODE))
+
+# Screen-off gesture service (reads touchpanel gesture key events, emits standard Android keys via uinput)
+PRODUCT_PACKAGES += x2-gesture-service
+
+# rmx1992 add-ons (separate repos: root stack + custom features; generated at sync time by apply scripts)
+$(call inherit-product-if-exists, vendor/rmx1992/addons/root.mk)
+$(call inherit-product-if-exists, vendor/rmx1992/addons/features.mk)

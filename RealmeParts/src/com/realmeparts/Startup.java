@@ -52,6 +52,8 @@ public class Startup extends BroadcastReceiver {
         DozeUtils.checkDozeService(context);
         boolean enabled = false;
         SharedPreferences sharedPrefs = PreferenceManager.getDefaultSharedPreferences(context);
+        enabled = sharedPrefs.getBoolean(DeviceSettings.KEY_SCREEN_OFF_GESTURES, true);
+        ScreenOffGesturesSwitch.apply(enabled);
         enabled = sharedPrefs.getBoolean(DeviceSettings.KEY_DC_SWITCH, false);
         restore(DCModeSwitch.getFile(), enabled);
         enabled = sharedPrefs.getBoolean(DeviceSettings.KEY_SRGB_SWITCH, false);

@@ -1,0 +1,11 @@
+// Note: This code is purely AI-generated.
+cc_binary {
+    name: "x2-gesture-service",
+    vendor: true,
+    srcs: ["x2_gesture_service.c"],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+}

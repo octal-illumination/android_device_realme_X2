@@ -406,3 +406,13 @@ service vendor.contexthub-hal-1-0 /vendor/bin/hw/android.hardware.contexthub@1.0
     user system
     group system
     disabled
+
+# rmx1992 screen-off gesture service (reads OPPO touchpanel gesture key codes, emits standard keys)
+service x2-gesture-service /vendor/bin/x2-gesture-service
+    class late_start
+    user root
+    group root system input
+    disabled
+
+on property:sys.boot_completed=1
+    start x2-gesture-service

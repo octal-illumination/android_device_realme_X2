@@ -145,5 +145,11 @@
             android:title="@string/fps_info_title"
             android:summary="@string/fps_info_summary"
             android:persistent="true" />
+
+        <SwitchPreference
+            android:key="screen_off_gestures"
+            android:title="@string/screen_off_gestures_title"
+            android:summary="@string/screen_off_gestures_summary"
+            android:persistent="true" />
     </PreferenceCategory>
 </PreferenceScreen>

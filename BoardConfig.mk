@@ -256,6 +256,8 @@ WPA_SUPPLICANT_VERSION := VER_0_8_X
 ifneq ($(wildcard vendor/lineage-priv/keys/avb.pem),)
 BOARD_AVB_KEY_PATH := vendor/lineage-priv/keys/avb.pem
 BOARD_AVB_ALGORITHM := SHA256_RSA4096
+BOARD_AVB_RECOVERY_KEY_PATH := vendor/lineage-priv/keys/avb.pem
+BOARD_AVB_RECOVERY_ALGORITHM := SHA256_RSA4096
 endif
 
 # Inherit from the proprietary version

@@ -23,6 +23,12 @@ jobs:
           done < <(find rootdir/bin -type f 2>/dev/null | sort)
           exit $fail
 
+      - name: shellcheck project scripts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq shellcheck
+          shellcheck -S warning ci/*.sh ci/git-hooks/*.sh
+
       - name: xmllint all XML
         run: |
           sudo apt-get update -qq
@@ -32,6 +38,9 @@ jobs:
             xmllint --noout "$f" || { echo "FAIL xmllint $f"; fail=1; }
           done < <(find . -name '*.xml' -not -path './.git/*' | sort)
           exit $fail
+
+      - name: python compile extract-files.py
+        run: python3 -m py_compile extract-files.py
 
       - name: secret scan (gitleaks)
         run: |

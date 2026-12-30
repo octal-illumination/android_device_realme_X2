@@ -338,7 +338,7 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/nfc/libnfc-nci.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-nci.conf \
     $(LOCAL_PATH)/nfc/nfc_feature.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/nfc_feature.xml
 
-# Parts
+# Parts (RealmeParts source is managed by rmx1992-feature-addons, synced to packages/apps/RealmeParts)
 PRODUCT_PACKAGES += \
     RealmeParts \
     RealmeProximityHelper

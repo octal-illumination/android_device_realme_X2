@@ -1,0 +1,41 @@
+# Note: This code is purely AI-generated.
+name: static-checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: shell syntax (repo scripts + vendor init scripts)
+        run: |
+          fail=0
+          while IFS= read -r f; do
+            bash -n "$f" || { echo "FAIL bash -n $f"; fail=1; }
+          done < <(find . -name '*.sh' -not -path './.git/*' | sort)
+          while IFS= read -r f; do
+            sh -n "$f" || { echo "FAIL sh -n $f"; fail=1; }
+          done < <(find rootdir/bin -type f 2>/dev/null | sort)
+          exit $fail
+
+      - name: xmllint all XML
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxml2-utils
+          fail=0
+          while IFS= read -r f; do
+            xmllint --noout "$f" || { echo "FAIL xmllint $f"; fail=1; }
+          done < <(find . -name '*.xml' -not -path './.git/*' | sort)
+          exit $fail
+
+      - name: secret scan (gitleaks)
+        run: |
+          VER=8.24.2
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${VER}/gitleaks_${VER}_linux_x64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" detect --source . --no-git --redact --verbose --exit-code 1

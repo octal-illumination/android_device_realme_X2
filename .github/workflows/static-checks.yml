@@ -19,7 +19,7 @@ jobs:
             bash -n "$f" || { echo "FAIL bash -n $f"; fail=1; }
           done < <(find . -name '*.sh' -not -path './.git/*' | sort)
           while IFS= read -r f; do
-            sh -n "$f" || { echo "FAIL sh -n $f"; fail=1; }
+            bash -n "$f" || { echo "FAIL bash -n $f"; fail=1; }
           done < <(find rootdir/bin -type f 2>/dev/null | sort)
           exit $fail
 

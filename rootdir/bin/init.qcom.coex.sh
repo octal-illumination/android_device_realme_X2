@@ -34,12 +34,12 @@ ath_wlan_supported=`getprop wlan.driver.ath`
 
 loge ()
 {
-  /system/bin/log -t $LOG_TAG -p e "$LOG_NAME $@"
+  /system/bin/log -t $LOG_TAG -p e "$LOG_NAME $*"
 }
 
 logi ()
 {
-  /system/bin/log -t $LOG_TAG -p i "$LOG_NAME $@"
+  /system/bin/log -t $LOG_TAG -p i "$LOG_NAME $*"
 }
 
 failed ()

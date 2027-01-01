@@ -23,11 +23,13 @@ jobs:
           done < <(find rootdir/bin -type f 2>/dev/null | sort)
           exit $fail
 
-      - name: shellcheck project scripts
+      - name: shellcheck project scripts + vendor init scripts (error level)
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq shellcheck
           shellcheck -S warning ci/*.sh ci/git-hooks/*.sh
+          # Stock QCOM init scripts carry POSIX-vs-mksh warnings; gate only on errors.
+          shellcheck -S error rootdir/bin/*.sh
 
       - name: xmllint all XML
         run: |

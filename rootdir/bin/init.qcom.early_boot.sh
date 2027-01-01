@@ -362,7 +362,7 @@ case "$target" in
         esac
         ;;
     "msm8953")
-        cap_ver = 1
+        cap_ver=1
                 if [ -e "/sys/devices/platform/soc/1d00000.qcom,vidc/capability_version" ]; then
                     cap_ver=`cat /sys/devices/platform/soc/1d00000.qcom,vidc/capability_version` 2> /dev/null
                 else
